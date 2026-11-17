@@ -1,7 +1,9 @@
+
 package br.com.bardabroduei.cipp
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.webkit.PermissionRequest
@@ -9,11 +11,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.ComponentActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var pendingWebPermission: PermissionRequest? = null
     private val startUrl = "https://bardabroduei-ponto.base44.app"
@@ -22,34 +23,47 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         window.statusBarColor = android.graphics.Color.BLACK
         window.navigationBarColor = android.graphics.Color.BLACK
 
         webView = WebView(this)
         setContentView(webView)
+
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.databaseEnabled = true
         webView.settings.mediaPlaybackRequiresUserGesture = false
         webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = true
+
         webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                // Keep the Base44 app and its authentication flow inside this app.
-                return false
-            }
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest
+            ): Boolean = false
         }
+
         webView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
-                    val wantsCamera = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+                    val wantsCamera = request.resources.contains(
+                        PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                    )
+
                     if (!wantsCamera) {
                         request.deny()
                         return@runOnUiThread
                     }
-                    if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA)
-                        == PackageManager.PERMISSION_GRANTED) {
-                        request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+
+                    if (ContextCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.CAMERA
+                        ) == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        request.grant(
+                            arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+                        )
                     } else {
                         pendingWebPermission = request
                         ActivityCompat.requestPermissions(
@@ -62,25 +76,41 @@ class MainActivity : ComponentActivity() {
             }
 
             override fun onPermissionRequestCanceled(request: PermissionRequest) {
-                if (pendingWebPermission == request) pendingWebPermission = null
+                if (pendingWebPermission == request) {
+                    pendingWebPermission = null
+                }
             }
         }
 
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState)
-        else webView.loadUrl(startUrl)
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState)
+        } else {
+            webView.loadUrl(startUrl)
+        }
     }
 
     override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
         if (requestCode == cameraRequestCode) {
             val request = pendingWebPermission
             pendingWebPermission = null
+
             if (request != null) {
-                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
-                } else request.deny()
+                if (
+                    grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+                ) {
+                    request.grant(
+                        arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+                    )
+                } else {
+                    request.deny()
+                }
             }
         }
     }
@@ -90,10 +120,13 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    @Deprecated("Deprecated in Android API; retained for WebView navigation")
+    @Deprecated("Deprecated in Android API")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
-        else super.onBackPressed()
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onDestroy() {
