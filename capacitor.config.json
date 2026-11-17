@@ -1,0 +1,9 @@
+{
+  "appId": "com.emporiosuitehub.app",
+  "appName": "Emporio Suite Hub",
+  "webDir": "www",
+  "server": {
+    "url": "https://emporiosuitehub.base44.app",
+    "cleartext": true
+  }
+}
