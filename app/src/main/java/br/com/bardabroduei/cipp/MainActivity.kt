@@ -1,4 +1,3 @@
-
 package br.com.bardabroduei.cipp
 
 import android.Manifest
@@ -17,7 +16,7 @@ import androidx.core.content.ContextCompat
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var pendingWebPermission: PermissionRequest? = null
-    private val startUrl = "https://bardabroduei-ponto.base44.app"
+    private val startUrl = "https://bardabroduei-cipp.base44.app"
     private val cameraRequestCode = 501
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -41,7 +40,25 @@ class MainActivity : Activity() {
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest
-            ): Boolean = false
+            ): Boolean {
+                val targetUrl = request.url.toString()
+                if (targetUrl.contains("bardabroduei-ponto.base44.app")) {
+                    view.loadUrl(startUrl)
+                    return true
+                }
+                return false
+            }
+
+            override fun doUpdateVisitedHistory(
+                view: WebView?,
+                url: String?,
+                isReload: Boolean
+            ) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                if (url != null && url.contains("bardabroduei-ponto.base44.app")) {
+                    view?.loadUrl(startUrl)
+                }
+            }
         }
 
         webView.webChromeClient = object : WebChromeClient() {
